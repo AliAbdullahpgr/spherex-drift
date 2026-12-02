@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Space Apps 2026 — Research Briefing for SPHEREx Drift</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#12161b; --panel2:#0f1318; --line:#232a32;
+    --text:#e6edf3; --dim:#93a1ad; --faint:#6b7883;
+    --accent:#7cc4ff; --warn:#ffb86b; --good:#7ee2b8; --bad:#ff7b72;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid #7cc4ff33}
+  a:hover{border-bottom-color:var(--accent)}
+  .shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1500px;margin:0 auto}
+  nav{
+    position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+    padding:28px 18px;border-right:1px solid var(--line);
+  }
+  nav .brand{font:600 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
+  nav a{display:block;padding:6px 8px;border:0;border-radius:6px;color:var(--dim);font-size:13.5px}
+  nav a:hover{background:#ffffff08;color:var(--text)}
+  nav a .n{font:11px var(--mono);color:var(--faint);margin-right:8px}
+  main{padding:40px clamp(20px,4vw,60px) 120px;max-width:1080px}
+
+  h1{font-size:clamp(28px,3.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 10px}
+  .sub{color:var(--dim);font-size:16px;margin:0 0 26px}
+  h2{font-size:22px;letter-spacing:-.01em;margin:56px 0 6px;padding-top:18px;border-top:1px solid var(--line)}
+  h2 .num{font:12px var(--mono);color:var(--accent);display:block;margin-bottom:6px;letter-spacing:.12em}
+  h3{font-size:16px;margin:26px 0 8px}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:5px 0}
+  code{font-family:var(--mono);font-size:.88em;background:#ffffff0d;padding:1px 5px;border-radius:4px}
+  .metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .metric .v{font:600 24px/1.2 var(--mono);letter-spacing:-.02em}
+  .metric .k{font-size:11.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+  .callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel2);border-radius:8px;padding:14px 16px;margin:18px 0}
+  .callout.warn{border-left-color:var(--warn)}
+  .callout.bad{border-left-color:var(--bad)}
+  .callout.good{border-left-color:var(--good)}
+  .callout .lbl{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:6px}
+  .quote{border-left:3px solid #3b4652;padding:2px 0 2px 16px;color:#cfd8e0;font-style:italic;margin:16px 0}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px}
+  th{text-align:left;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:bottom}
+  td{padding:9px 10px;border-bottom:1px solid #1a2027;vertical-align:top}
+  tr:hover td{background:#ffffff05}
+  td.award{color:var(--accent);font:12px var(--mono);white-space:nowrap}
+  .pill{display:inline-block;font:11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .pill.good{color:#0b0d10;background:var(--good);border-color:transparent;font-weight:600}
+  .pill.mid{color:#0b0d10;background:var(--warn);border-color:transparent;font-weight:600}
+  .pill.bad{color:#0b0d10;background:var(--bad);border-color:transparent;font-weight:600}
+  .funnel{margin:20px 0}
+  .fstep{display:grid;grid-template-columns:180px 1fr 74px;gap:14px;align-items:center;margin:8px 0;font-size:13.5px}
+  .fstep .bar{height:22px;border-radius:4px;background:linear-gradient(90deg,#7cc4ff,#2f6f9e)}
+  .fstep .bar.b2{background:linear-gradient(90deg,#9db3c4,#3d4d5c)}
+  .fstep .bar.b3{background:linear-gradient(90deg,#ffd29b,#8a6330)}
+  .fstep .bar.b4{background:linear-gradient(90deg,#7ee2b8,#2f7f62)}
+  .fstep .bar.b5{background:linear-gradient(90deg,#ff9a92,#8c2f2a)}
+  .fstep .n{font:12px var(--mono);color:var(--dim);text-align:right}
+  .fstep .l{color:var(--dim)}
+  .fstep .l b{color:var(--text);font-weight:600}
+  .copy{background:#0a1016;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0;position:relative}
+  .copy .t{font:11px var(--mono);color:var(--faint);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .copy p{margin:0;color:#dfe8ef}
+  .check{list-style:none;padding:0;margin:14px 0}
+  .check li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #1a2027}
+  .check input{margin-top:4px;accent-color:#7cc4ff;width:15px;height:15px;flex:none}
+  .check .why{color:var(--faint);font-size:12.5px;display:block;margin-top:2px}
+  .check li.done .t{text-decoration:line-through;color:var(--faint)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){
+    .shell{grid-template-columns:1fr}
+    nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:18px}
+    nav .links{display:flex;flex-wrap:wrap;gap:4px}
+    main{padding:26px 18px 80px}
+    .grid2{grid-template-columns:1fr}
+    .fstep{grid-template-columns:1fr;gap:4px}
+    .fstep .n{text-align:left}
+  }
+  footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
+  .tag{font:10.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav>
+  <div class="brand">Space Apps 2026<br>Research Briefing</div>
+  <div class="links">
+    <a href="#verdict"><span class="n">01</span>Verdict</a>
+    <a href="#clock"><span class="n">02</span>The clock</a>
+    <a href="#eligibility"><span class="n">03</span>Eligibility blocker</a>
+    <a href="#rubric"><span class="n">04</span>How you are scored</a>
+    <a href="#funnel"><span class="n">05</span>The funnel</a>
+    <a href="#channel"><span class="n">06</span>Local vs Universal</a>
+    <a href="#winners"><span class="n">07</span>The 10 winners</a>
+    <a href="#patterns"><span class="n">08</span>Winning patterns</a>
+    <a href="#scorecard"><span class="n">09</span>Your project, scored</a>
+    <a href="#impact"><span class="n">10</span>Impact</a>
+    <a href="#copy"><span class="n">11</span>Paste-ready copy</a>
+    <a href="#tonight"><span class="n">12</span>Tonight's checklist</a>
+    <a href="#sources"><span class="n">13</span>Sources</a>
+  </div>
+</nav>
+
+<main>
+  <span class="tag">NASA Space Apps Challenge 2026 · Planet X and SPHEREx</span>
+  <h1>What wins, and what you must fix before 11:59 pm</h1>
+  <p class="sub">Research briefing for <b>SPHEREx Drift</b> — built from the official Judging &amp; Awards Guide, the Project Submission Guide, the 2025 winners and finalists pages, all ten 2025 winner project pages, NASA's SPHEREx releases, and live verification of your deployed build.</p>
+
+  <section id="verdict">
+    <div class="callout bad">
+      <span class="lbl">Blocking issue — fix tonight</span>
+      You are registered for the <b>Universal Event</b> and appear to be the <b>only member</b>. The eligibility rules require <b>at least two people</b> for Universal Event teams. As it stands your project is <b>ineligible for global judging</b>, regardless of score. Local Event teams need only one person. You cannot add members after project submission closes.
+    </div>
+    <div class="callout good">
+      <span class="lbl">The strong news</span>
+      Your project is aimed almost word-for-word at the 2026 challenge, the challenge is new this cycle (no incumbent winner), and your strongest evidence — a measured 8.2″/yr against a catalogued 8.1″/yr on real WISE epochs — is exactly the kind of thing the 124-subject-matter-expert pool can score a 5 on. Presentation is your only unbuilt criterion.
+    </div>
+  </section>
+
+  <section id="clock">
+    <h2><span class="num">02</span>The clock</h2>
+    <p>Dates are from the official guides, both updated 13 November 2026.</p>
+    <table>
+      <tr><th>Milestone</th><th>When</th><th>Notes</th></tr>
+      <tr><td><b>Project submission closes</b></td><td>Sun 15 Nov 2026, 11:59 pm</td><td>Your Local Event's timezone; Universal Event uses the Team Owner's local time. Saving ≠ submitting.</td></tr>
+      <tr><td>Global Nominees announced</td><td>3 Dec 2026</td><td>Chosen by Local/Universal judges</td></tr>
+      <tr><td>Global Finalists + Honorable Mentions</td><td>17 Dec 2026</td><td>Chosen by global SME judges</td></tr>
+      <tr><td>Global Winners</td><td>26 Jan 2027</td><td>Chosen by the NASA executive committee</td></tr>
+    </table>
+    <div class="callout warn"><span class="lbl">Mechanic people miss</span>There is a separate <b>"Submit for Judging"</b> button. A saved-but-unsubmitted project scores nothing. You may edit and resubmit as often as you like until close; only the last submitted version is judged.</div>
+  </section>
+
+  <section id="eligibility">
+    <h2><span class="num">03</span>Eligibility — the hard gates</h2>
+    <table>
+      <tr><th>Requirement</th><th>Detail</th></tr>
+      <tr><td>Team size</td><td><b>Local Event: ≥1 person. Universal Event: ≥2 people.</b> Maximum 6.</td></tr>
+      <tr><td>Registration</td><td>All members registered for the <b>same</b> Local Event or the Universal Event, not waitlisted, and listed on the Members tab.</td></tr>
+      <tr><td>Challenge</td><td>Must respond to one of the <b>14 official 2026 challenges</b>.</td></tr>
+      <tr><td>NASA data</td><td>"To be eligible for a Global Award, you must use at least one NASA data or resource."</td></tr>
+      <tr><td>Demo</td><td>Public link, no login/permission/registration. 30-second video <b>or</b> 7 slides. Exceeding either limit = <b>not eligible for Global Judging</b>.</td></tr>
+      <tr><td>Language</td><td>English on the project page and all materials (spoken language allowed in video only with English subtitles).</td></tr>
+      <tr><td>Original work</td><td>Must tick "Confirm All Work is Original" and list <b>every</b> external resource, including open-source code, in the References field.</td></tr>
+      <tr><td>Content</td><td>No images, video, audio or likeness of any person under 18.</td></tr>
+    </table>
+  </section>
+
+  <section id="rubric">
+    <h2><span class="num">04</span>How you are actually scored</h2>
+    <p>At every level — local, universal, and executive — projects are scored <b>1 to 5 on five criteria</b>. These are the official descriptors for a 5.</p>
+    <table>
+      <tr><th style="width:120px">Criterion</th><th>What a 5 requires</th></tr>
+      <tr><td><b>Impact</b></td><td>Addresses a significant problem; reach is extensive, inspiring, benefits a large audience, <i>or could change the world</i>.</td></tr>
+      <tr><td><b>Creativity</b></td><td>"A groundbreaking approach that has never been attempted"; challenges conventional methods.</td></tr>
+      <tr><td><b>Validity</b></td><td>Scientifically sound and technically feasible, <i>fully developed and ready for real-world implementation</i>, highly usable.</td></tr>
+      <tr><td><b>Relevance</b></td><td>Thoroughly engages the challenge; NASA data is <i>integral</i>, not a superficial addition.</td></tr>
+      <tr><td><b>Presentation</b></td><td>"Polished, structured, and highly effective" — judges compute this from your demo <i>and</i> the project page.</td></tr>
+    </table>
+    <div class="quote">"While many NASA Space Apps Challenge teams consider the first four judging criteria carefully and excel at developing projects with great potential, remember to pay equal attention to the final criterion: presentation." — Judging &amp; Awards Guide</div>
+    <h3>The official 30-second storyboard</h3>
+    <table>
+      <tr><th>Time</th><th>Beat</th></tr>
+      <tr><td><code>0:00</code></td><td>Your name and team name</td></tr>
+      <tr><td><code>0:02</code></td><td>Which challenge, and what inspired you to pick it</td></tr>
+      <tr><td><code>0:05</code></td><td>Project title + tagline</td></tr>
+      <tr><td><code>0:10</code></td><td>How it works; show the product; how NASA open data made it possible</td></tr>
+      <tr><td><code>0:20–0:30</code></td><td>Look into the future — what it could become</td></tr>
+    </table>
+  </section>
+
+  <section id="funnel">
+    <h2><span class="num">05</span>The funnel, in 2025 numbers</h2>
+    <div class="metric-row">
+      <div class="metric"><div class="v">11,511</div><div class="k">Projects submitted</div></div>
+      <div class="metric"><div class="v">1,294</div><div class="k">Global Nominees</div></div>
+      <div class="metric"><div class="v">45</div><div class="k">Global Finalists</div></div>
+      <div class="metric"><div class="v">23</div><div class="k">Honorable Mentions</div></div>
+      <div class="metric"><div class="v">10</div><div class="k">Global Winners</div></div>
+    </div>
+    <div class="funnel">
+      <div class="fstep"><div class="l"><b>Submissions</b></div><div class="bar" style="width:100%"></div><div class="n">11,511</div></div>
+      <div class="fstep"><div class="l">Global Nominees</div><div class="bar b2" style="width:56%"></div><div class="n">1,294 · 11.2%</div></div>
+      <div class="fstep"><div class="l">Finalists</div><div class="bar b3" style="width:16%"></div><div class="n">45 · 3.5% of nominees</div></div>
+      <div class="fstep"><div class="l">Honorable Mentions</div><div class="bar b4" style="width:11%"></div><div class="n">23</div></div>
+      <div class="fstep"><div class="l"><b>Winners</b></div><div class="bar b5" style="width:4%"></div><div class="n">10 · 0.087%</div></div>
+    </div>
+    <p class="tag" style="margin-top:14px">Also in 2025: 551 local events · 167 countries/territories · 114,000+ registered participants · 124 subject matter experts</p>
+    <p>Overall odds of a submitted project winning a Global Award: <b>about 1 in 1,150</b>. But the stages are not equally hard — the local/universal nomination step passes roughly one project in nine; the global step is the brutal one.</p>
+  </section>
+
+  <section id="channel">
+    <h2><span class="num">06</span>Local Event vs Universal Event</h2>
+    <p>From 2025: 551 local events, 20.9 projects per event on average, <b>2.35 nominees per event</b>. So the local nomination step is roughly "top 2–3 of ~21", about <b>11%</b>.</p>
+    <div class="grid2">
+      <div class="callout"><span class="lbl">Local Event</span>
+        <ul style="margin:6px 0 0">
+          <li>Judged by a <b>local panel</b> recruited and trained by the Local Lead</li>
+          <li>Small pond: ~21 projects, ~2–3 advance</li>
+          <li>Can also award local prizes</li>
+          <li>Deadline in the Local Event's timezone</li>
+          <li>Minimum team: <b>1</b></li>
+        </ul>
+      </div>
+      <div class="callout"><span class="lbl">Universal Event</span>
+        <ul style="margin:6px 0 0">
+          <li>Judged by <b>NASA/partner subject matter experts</b></li>
+          <li>Advancement "proportional to the number of projects that advance from Local Events"</li>
+          <li>No local panel anywhere in the path</li>
+          <li>Deadline in the Team Owner's timezone</li>
+          <li>Minimum team: <b>2</b></li>
+        </ul>
+      </div>
+    </div>
+    <p>The local route's only structural advantage is pond size. For a project whose strength is scientific validity, the SME panel is the better audience: <code>8.2″/yr vs 8.1″/yr</code>, <code>166″ = 27 SPHEREx pixels over 16 years</code>, and <code>1–2 pixels per pass</code> are meaningless to a generalist ranking 20 projects in an afternoon, and decisive to an astrophysicist.</p>
+  </section>
+
+  <section id="winners">
+    <h2><span class="num">07</span>What the ten 2025 winners actually built</h2>
+    <p>All ten project pages opened and read, not summarised from headlines.</p>
+    <table>
+      <tr><th>Award</th><th>Team</th><th>Challenge</th><th>What it was</th><th>Host / demo</th></tr>
+      <tr><td class="award">Galactic Impact</td><td>Astro Sweepers</td><td>Commercializing LEO</td><td>Orbital-debris compliance platform: TLE in → DAS/ODAR/EOMP reports out, custom DCRA&nbsp;v3 physics risk index, PDF export. Named weightings, sensitivity studies.</td><td>Vercel + Drive video</td></tr>
+      <tr><td class="award">Global Connection</td><td>Gaia+LEO</td><td>Commercializing LEO</td><td>Scenario planning for a data-centre constellation in LEO: technical, regulatory and sustainability constraints.</td><td>Live site</td></tr>
+      <tr><td class="award">Best Science</td><td>SpaceGenes+</td><td>Space Biology Knowledge Engine</td><td>Dashboard over NASA GeneLab OSD-288 computing a <b>synergy score</b> for radiation + microgravity gene expression. <b>Solo entrant</b>, a UX designer.</td><td>Framer + Bolt + Python</td></tr>
+      <tr><td class="award">Best Data</td><td>Resonant Exoplanets</td><td>Hunting Exoplanets with AI</td><td>Transit detection on Kepler/TESS/JWST plus an exact-maths solver for biosignature chemistry to cut false positives.</td><td>Vercel + YouTube</td></tr>
+      <tr><td class="award">Best Technology</td><td>Twisters</td><td>Will It Rain On My Parade?</td><td>SkySense: NASA POWER + Open-Meteo + Gemini assistant, calendar sync, comfort prediction.</td><td>React/Firebase/Supabase</td></tr>
+      <tr><td class="award">Best Mission Concept</td><td>PureFlow</td><td>Habitat Layout Creator</td><td>Visual, interactive space-habitat designer.</td><td>Live site</td></tr>
+      <tr><td class="award">Most Inspirational</td><td>Photonics Odyssey</td><td>Commercializing LEO</td><td>AakashNet: indigenous LEO broadband system, 1,280-element phased-array user terminals.</td><td>Canva deck</td></tr>
+      <tr><td class="award">Best Storytelling</td><td>HerCode Space</td><td>Stellar Stories</td><td>"A Solar Tale": five-act scroll narrative from the Sun's point of view.</td><td>Netlify + YouTube</td></tr>
+      <tr><td class="award">Art &amp; Technology</td><td>Zumorroda-X</td><td>NASA Farm Navigators</td><td>"Henry's Farm Adventure": Phaser game teaching climate impacts via Landsat NDVI and drought data.</td><td>Vercel + Drive video</td></tr>
+      <tr><td class="award">Local Impact</td><td>QUEÑARIS</td><td>BloomWatch</td><td>Reforestation DSS: drone orthomosaics + LP DAAC indices, mycorrhizae-boosted seedlings (25&nbsp;cm/yr, &gt;80% survival), 5,000 seedlings in hand, 100,000&nbsp;ha target, per-hectare business model.</td><td>Django/PostGIS + YouTube</td></tr>
+    </table>
+    <h3>Challenge concentration</h3>
+    <p><b>Commercializing Low Earth Orbit</b> produced 3 of the 10 winners. The other seven awards spread one each across seven different challenges. Winning is not correlated with picking the most popular challenge — it is correlated with being the clearest project in whichever one you picked.</p>
+    <p><b>Planet X and SPHEREx did not exist in the 2025 challenge set.</b> It is new in the 2026 list (14 challenges total; Advanced; Astrophysics, Planets &amp; Moons, Software). There is no precedent winner in your challenge to imitate — and no incumbent to beat.</p>
+  </section>
+
+  <section id="patterns">
+    <h2><span class="num">08</span>The patterns that separate winners</h2>
+    <ol>
+      <li><b>A working public web app, a demo, and a long project page — all three.</b> Ten for ten. Most host on Vercel or Netlify; the demo is a Drive or YouTube video.</li>
+      <li><b>One repeatable sentence.</b> "Generates your debris-compliance report." "Finds synergistic gene damage." "Reduces biosignature false positives." Yours: <i>"Measures a brown dwarf's motion across 15 years of NASA images — 8.2″/yr against a catalogued 8.1."</i></li>
+      <li><b>NASA data cited as an exhaustive, linked list.</b> QUEÑARIS lists 18 NASA sources plus a separate Space Agency Partner section. This is a literal form field and Relevance is scored on it.</li>
+      <li><b>"How it works" is a numbered pipeline</b>, not prose. Geospatial digitisation → index calculation → AI model → field execution → monitoring.</li>
+      <li><b>Narrow and finished.</b> Ten winners, ten completed things. Nobody shipped a platform plus a rover.</li>
+      <li><b>AI disclosed precisely</b> — which model, for what. That field is not shown to judges, but any SI-generated image needs a visible watermark, and judges do see the watermarks.</li>
+      <li><b>Solo can win.</b> SpaceGenes+ was one person. Team size is not the constraint; eligibility rules are.</li>
+      <li><b>Two of ten came through the Universal Event.</b> The route can win.</li>
+    </ol>
+  </section>
+
+  <section id="scorecard">
+    <h2><span class="num">09</span>Your project, scored against the rubric</h2>
+    <table>
+      <tr><th>Criterion</th><th>Now</th><th>Why / what moves it</th></tr>
+      <tr><td><b>Relevance</b></td><td><span class="pill good">5</span></td><td>You built the challenge text: public web tool, SPHEREx imagery, "see how they change over time", Advanced/Astrophysics. Say so explicitly, and list SPHEREx DR1/QR3 + WISE from IRSA with links.</td></tr>
+      <tr><td><b>Validity</b></td><td><span class="pill good">4–5</span></td><td>Real checks exist: measured 8.2″/yr vs 8.1 catalogued, pass clustering, aperture photometry with sigma-clipped annulus backgrounds, flagged pixels masked to NaN. Put the number on the page.</td></tr>
+      <tr><td><b>Creativity</b></td><td><span class="pill good">4–5</span></td><td>Rainbow trail, WISE prepended to 2010, time × wavelength pad, per-date difference, "moves but has no Gaia arrow". The 15-year framing is the differentiator.</td></tr>
+      <tr><td><b>Impact</b></td><td><span class="pill mid">3–4</span></td><td>Weakest criterion. "You can look at the sky" is not an impact claim. Use the 37-vs-thousands framing and the 15-days-of-viewing arithmetic (section 10).</td></tr>
+      <tr><td><b>Presentation</b></td><td><span class="pill bad">1</span></td><td>No demo exists yet. Highest-leverage gap and fixable tonight.</td></tr>
+    </table>
+    <div class="callout warn"><span class="lbl">Reliability risk</span>On the live deployment, <code>/frames</code> (SPHEREx) currently fails with a 502 while <code>/wise/frames</code> returns 200. Cause verified externally: IRSA's SIA capabilities endpoint returns 502 from two independent networks. A judge clicking today sees <i>"The archive did not respond within 60 seconds."</i> Pre-cache the five targets and serve frames from your own storage before submitting.</div>
+  </section>
+
+  <section id="impact">
+    <h2><span class="num">10</span>Impact, in NASA's own numbers</h2>
+    <p>The challenge statement hands you the thesis:</p>
+    <div class="quote">"Comets, asteroids, stars, brown dwarfs, and even new planets reveal themselves by shifting position between images, <b>but no one person can sift through all that data alone.</b>" — 2026 challenge text</div>
+    <div class="metric-row">
+      <div class="metric"><div class="v">3,600</div><div class="k">Unique images/day</div></div>
+      <div class="metric"><div class="v">1.3M</div><div class="k">Images/year</div></div>
+      <div class="metric"><div class="v">15 days</div><div class="k">To view 1 yr at 1 img/sec</div></div>
+      <div class="metric"><div class="v">37</div><div class="k">Brown dwarfs in first paper</div></div>
+      <div class="metric"><div class="v">102</div><div class="k">Bands</div></div>
+      <div class="metric"><div class="v">1B+</div><div class="k">Objects surveyed</div></div>
+    </div>
+    <p>From NASA's 8 October 2026 SPHEREx brown-dwarf release and the mission page: the first study analysed 37 nearby brown dwarfs spanning 2,200 to −20&nbsp;°C in 102 colours, finding water, CO₂, CO and methane; the team says <b>"we have thousands more that we are in the process of analyzing"</b> and calls the findings <b>"a call to action to explore even more of these dark worlds."</b> Before SPHEREx, only "a few dozen" had been studied in detail from space. The dataset is "freely available to scientists and the public."</p>
+    <h3>Your four impact claims, ranked</h3>
+    <table>
+      <tr><th style="width:34px">#</th><th>Claim</th><th>Why it scores</th></tr>
+      <tr><td>1</td><td><b>You remove the bottleneck NASA just named.</b> "Their first paper did 37 objects and asked for thousands more; this turns that request into a public web page."</td><td>Names a problem NASA stated last month and positions you as infrastructure for their next step. Strongest possible 5.</td></tr>
+      <tr><td>2</td><td><b>Time-to-first-image drops from hours to seconds.</b> A single L2 file is ~66&nbsp;MB plus astropy, WCS and reprojection before you see anything; your backend reads only the rows it needs.</td><td>Hits the "large audience" branch of the rubric: teacher, student, journalist.</td></tr>
+      <tr><td>3</td><td><b>Motion becomes legible.</b> Blink, rainbow trail (blue 2010 → red 2026), per-date difference, and Gaia arrows whose absence marks a candidate.</td><td>Turns a viewer into a detector — that is the product claim.</td></tr>
+      <tr><td>4</td><td><b>The science is verifiable in public.</b> 8.2″/yr measured vs 8.1″/yr catalogued, on 23 epochs, reproducible from a URL.</td><td>Proves it measures rather than displays. Doubles as Validity.</td></tr>
+    </table>
+    <div class="callout bad"><span class="lbl">What would cost you points</span><b>"Planet X" hype</b> (never claim you will discover a planet) · <b>"AI-powered"</b> framing (shifts you out of your strongest story) · <b>"anyone can explore the sky"</b> (vague, unscoreable) · <b>leading with the UI</b> (the interface is proof, not pitch).</div>
+    <p>The single most persuasive number in your kit: Barnard's Star moves 10.4″/yr, so 2010→2026 is <b>166″ — about 27 SPHEREx pixels</b> (6.15″/px). Per pass it is 1–2 pixels, invisible. Across the archive it is unmissable. That gap <i>is</i> the product.</p>
+  </section>
+
+  <section id="copy">
+    <h2><span class="num">11</span>Paste-ready copy</h2>
+    <div class="copy">
+      <div class="t">Project name</div>
+      <p><b>SPHEREx Drift</b> — <i>spot what moved in the sky</i></p>
+    </div>
+    <div class="copy">
+      <div class="t">High-Level Project Summary</div>
+      <p>SPHEREx Drift is a public time machine for the sky. Enter any coordinate — or pick one of NASA's five test targets — and the site plays every image of that patch NASA has: 23 WISE epochs from 2010 to 2024, then SPHEREx passes from 2025 onward, all resampled onto one north-up grid. What is invisible in a single frame becomes a coloured streak, a blink, or a difference map, and the app measures the motion itself: on WISE 0855 it reports 8.2″/year against a catalogued 8.1″/year. NASA's first SPHEREx brown-dwarf paper analysed 37 objects and called for exploring thousands more; this tool makes that exploration a zero-install web page instead of a 66 MB FITS download.</p>
+    </div>
+    <div class="copy">
+      <div class="t">Impact paragraph (Detailed Project Description)</div>
+      <p>SPHEREx returns about 3,600 unique images every day — roughly 1.3 million a year — and maps more than a billion objects. At one image per second, one person would need 15 days of unbroken viewing for a single year of data before even opening a spectrum. Meanwhile the first SPHEREx brown-dwarf study covered 37 objects and noted "thousands more" awaiting analysis, calling the findings "a call to action to explore even more of these dark worlds." SPHEREx Drift answers that call with a public interface: any position, every epoch, a measured proper motion in seconds. It turns the archive from something only a specialist with astropy and a terabyte of FITS files can touch into something a classroom, a planetarium or a science journalist can open in a browser tab — and it makes the search for "moves, but has no Gaia arrow" something a person can actually do.</p>
+    </div>
+  </section>
+
+  <section id="tonight">
+    <h2><span class="num">12</span>Tonight's checklist</h2>
+    <p>Ordered by what actually gates eligibility, not by effort.</p>
+    <ul class="check" id="checks">
+      <li><input type="checkbox"><span><span class="t">Add a second registered Universal Event member — or switch to a Local Event with capacity</span><span class="why">Hard binary gate: Universal needs ≥2 people. No work around it. Members cannot be added once submission closes.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Confirm every member is on the Members tab and registered for the same event</span><span class="why">Team pages that do not meet this are ineligible for global judging.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Make the live demo survive an IRSA outage</span><span class="why">Pre-cache the five targets; serve frames from your own storage. Judges click the link.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Record the 30-second demo video (or the 7-slide deck)</span><span class="why">0:00 name · 0:02 challenge · 0:05 title+tagline · 0:10 how it works · 0:20 future. Over 30 s = ineligible.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Fill every required project field, in English</span><span class="why">Name, summary, demo link, final project link, detailed description, SI use, NASA data, partner/other references.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">List NASA data explicitly, with links</span><span class="why">SPHEREx DR1/QR3 via IRSA, WISE/NEOWISE via IRSA, plus any tools. ≥1 NASA source is a hard requirement.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Check all links in a private browser window</span><span class="why">No login, no password, no permission prompt.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Tick Terms &amp; Conditions and "Confirm All Work is Original"</span><span class="why">References must cover all borrowed code, text and images, including open source.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Click "Submit for Judging" — then verify the confirmation banner</span><span class="why">Saving is not submitting. Only the last submitted version is judged.</span></span></li>
+      <li><input type="checkbox"><span><span class="t">Verify no one under 18 appears in the demo or final project</span><span class="why">Terms &amp; Conditions prohibition.</span></span></li>
+    </ul>
+    <p class="tag" id="progress">0 / 10 complete</p>
+  </section>
+
+  <section id="sources">
+    <h2><span class="num">13</span>Sources</h2>
+    <ul>
+      <li><a href="https://www.spaceappschallenge.org/resources/judging-awards-guide/">Judging &amp; Awards Guide</a> — criteria, phases, dates, Universal Event process</li>
+      <li><a href="https://www.spaceappschallenge.org/resources/project-submission-guide/">Project Submission Guide</a> — form fields, demo limits, SI rules, deadlines</li>
+      <li><a href="https://www.spaceappschallenge.org/2025/awards/">2025 Awards</a> — the ten award definitions</li>
+      <li><a href="https://www.spaceappschallenge.org/2025/awards/global-winners/">2025 Global Winners</a> · <a href="https://www.spaceappschallenge.org/2025/awards/global-finalists/">Finalists (45)</a> · <a href="https://www.spaceappschallenge.org/2025/awards/honorable-mentions/">Honorable Mentions (23)</a> · <a href="https://www.spaceappschallenge.org/2025/awards/global-nominees/">Nominees (1,294)</a></li>
+      <li><a href="https://www.spaceappschallenge.org/about/results-and-metrics/">Results &amp; metrics</a> — 11,511 projects, 551 events, 167 countries, 124 SMEs</li>
+      <li><a href="https://www.spaceappschallenge.org/2026/challenges/">2026 Challenges</a> — 14 challenges incl. Planet X and SPHEREx</li>
+      <li><a href="https://science.nasa.gov/mission/spherex/">NASA SPHEREx mission page</a> · <a href="https://www.nasa.gov/missions/spherex/nasas-spherex-telescope-sees-menagerie-of-brown-dwarfs/">SPHEREx brown-dwarf release (8 Oct 2026)</a></li>
+      <li>Live verification of the deployed build: <code>/wise/frames</code> 200 · 23 epochs 2010–2024 · measured 8.2″/yr for WISE 0855 · IRSA SIA 502 reproduced from two networks</li>
+    </ul>
+    <footer>Prepared 15 November 2026. Figures quoted from the sources above; the 2025 funnel is the most recent complete cycle. Everything in sections 01–06 is policy or published data; sections 07–12 are analysis of that data applied to this project.</footer>
+  </section>
+</main>
+</div>
+
+<script>
+  const boxes = [...document.querySelectorAll('#checks input')];
+  const progress = document.getElementById('progress');
+  const sync = () => {
+    boxes.forEach((b) => b.closest('li').classList.toggle('done', b.checked));
+    const done = boxes.filter((b) => b.checked).length;
+    progress.textContent = done + ' / ' + boxes.length + (done === boxes.length ? ' — cleared for submission' : ' complete');
+  };
+  boxes.forEach((b) => b.addEventListener('change', sync));
+  sync();
+</script>
+</body>
+</html>
