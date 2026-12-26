@@ -1,15 +1,33 @@
+# Dependencies and build output
 node_modules/
 .next/
 out/
 .venv/
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+*.tsbuildinfo
+next-env.d.ts.bak
+
+# Local caches and scratch data
 api/cache/
 api/scratch_wise/
+web/shots/
+hackathon-evidence/
+web/public/audit/
+
+# Environment and secrets
 .env
 .env.*
 !.env.example
+
+# Tooling and OS
 .DS_Store
+Thumbs.db
 .vercel/
 next.log
-*.tsbuildinfo
+*.log
+coverage/
+.idea/
+.vscode/
